@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Agro Forte - Futuro Sustentável</title>
+
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    
+    body {
+        background: linear-gradient(135deg, #a8e0ff, #d2f7cd);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        color: #2c3e50;
+        padding: 20px;
+    }
+
+    h1 {
+        margin-top: 10px;
+        color: #1e5631;
+        text-shadow: 1px 1px 3px rgba(255,255,255,0.8);
+        font-size: 2.2rem;
+        text-align: center;
+    }
+
+    .topo {
+        margin: 20px;
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+        justify-content: center;
+        width: 100%;
+        max-width: 600px;
+    }
+
+    .painel {
+        background: white;
+        padding: 15px 25px;
+        border-radius: 16px;
+        box-shadow: 0 6px 15px rgba(0,0,0,0.08);
+        font-weight: bold;
+        font-size: 1.1rem;
+        flex: 1;
+        min-width: 160px;
+        text-align: center;
+        border: 1px solid rgba(0,0,0,0.05);
+    }
+
+    .menu {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 25px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    button {
+        border: none;
+        padding: 14px 22px;
+        border-radius: 12px;
+        cursor: pointer;
+        font-weight: bold;
+        color: white;
+        transition: all 0.2s ease;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        font-size: 0.95rem;
+    }
+
+    button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+    }
+
+    button:active {
+        transform: translateY(0);
+    }
+
+    .milho { background: #e6b800; color: #332300; }
+    .soja { background: #2e7d32; }
+    .controle { background: #c62828; }
+    .solar { background: #ef6c00; }
+    
+    button.ativo {
+        outline: 3px solid #234;
+        outline-offset: 2px;
+    }
+
+    .fazenda {
+        display: grid;
+        grid-template-columns: repeat(5, 85px);
+        gap: 12px;
+        margin-bottom: 30px;
+        background: rgba(255, 255, 255, 0.3);
+        padding: 15px;
+        border-radius: 20px;
+        backdrop-filter: blur(5px);
+    }
+
+    .lote {
+        width: 85px;
+        height: 85px;
+        background: #8d6e63;
+        border-radius: 14px;
+        border: 4px solid #5d4037;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        user-select: none;
+        font-size: 2.2rem;
+        position: relative;
+    }
+
+    .lote:hover {
+        transform: scale(1.05);
+        background: #a1887f;
+    }
+
+    /* Estados de contaminação e trava visual */
+    .lote.com-praga {
+        border-color: #d32f2f !important;
+        animation: tremer 0.4s infinite;
+        cursor: not-allowed; /* Altera o ponteiro indicando bloqueio */
+    }
+
+    .lote.com-erva {
+        border-color: #388e3c !important;
+        animation: tremer 0.5s infinite;
+        cursor: not-allowed;
+    }
+
+    @keyframes tremer {
+        0% { transform: translate(0, 0) rotate(0deg); }
+        25% { transform: translate(1px, 1px) rotate(1deg); }
+        50% { transform: translate(-1px, -1px) rotate(-1deg); }
+        75% { transform: translate(1px, -1px) rotate(1deg); }
+        100% { transform: translate(0, 0) rotate(0deg); }
+    }
+
+    .info {
+        max-width: 500px;
+        background: white;
+        padding: 20px;
+        border-radius: 16px;
+        box-shadow: 0 6px 15px rgba(0,0,0,0.08);
+        margin-bottom: 30px;
+        text-align: center;
+        line-height: 1.5;
+    }
+
+    .info h3 {
+        color: #1e5631;
+        margin-bottom: 8px;
+    }
+</style>
+</head>
+
+<body>
+
+<h1>🌱 Agro Forte: Futuro Sustentável 🌎</h1>
+
+<div class="topo">
+    <div class="painel">💰 R$ <span id="dinheiro">100</span></div>
+    <div class="painel">🌿 Sustentabilidade: <span id="eco">100</span>%</div>
+    <div class="painel">⚡ Placas Solares: <span id="energia">0</span></div>
+</div>
+
+<div class="menu">
+    <button id="btn-milho" class="milho ativo" onclick="selecionar('milho')">🌽 Plantar Milho (R$10)</button>
+    <button id="btn-soja" class="soja" onclick="selecionar('soja')">🫘 Plantar Soja (R$15)</button>
+    <button class="controle" onclick="controlarPragas()">🛡 Limpar Pragas</button>
+    <button class="solar" onclick="instalarSolar()">☀ Comprar Placa Solar (R$50)</button>
+</div>
+
+<div class="fazenda" id="fazenda"></div>
+
+<div class="info">
+    <h3>Como Jogar</h3>
+    <p>
+        Selecione uma semente no menu e clique na terra para plantar. Clique novamente quando o fruto crescer para colher.
+    </p>
+    <p style="margin-top: 10px; font-size: 0.9rem; color: #d32f2f;">
+        ⚠️ <strong>Bloqueio de Colheita:</strong> Lotes tremendo e com bordas coloridas estão infectados. Você não conseguirá colhê-los até limpá-los!
+    </p>
+</div>
+
+<script>
+const fazenda = document.getElementById("fazenda");
+
+let dinheiro = 100;
+let eco = 100;
+let energia = 0;
+let ferramenta = "milho";
+
+for(let i = 0; i < 25; i++) {
+    const lote = document.createElement("div");
+    lote.classList.add("lote");
+
+    lote.dataset.estado = "vazio";
+    lote.dataset.tipo = "";
+    lote.dataset.praga = "nenhuma";
+
+    lote.addEventListener("click", () => {
+        plantarOuColher(lote);
+    });
+
+    fazenda.appendChild(lote);
+}
+
+function atualizarHUD() {
+    document.getElementById("dinheiro").innerText = dinheiro;
+    document.getElementById("eco").innerText = eco;
+    document.getElementById("energia").innerText = energia;
+}
+
+function selecionar(tipo) {
+    ferramenta = tipo;
+    document.getElementById("btn-milho").classList.remove("ativo");
+    document.getElementById("btn-soja").classList.remove("ativo");
+    
+    if(tipo === 'milho') document.getElementById("btn-milho").classList.add("ativo");
+    if(tipo === 'soja') document.getElementById("btn-soja").classList.add("ativo");
+}
+
+function plantarOuColher(lote) {
+    // TRAVA DE SEGURANÇA: Cancela a colheita imediatamente se houver praga ativa
+    if(lote.dataset.praga !== "nenhuma") {
+        return; 
+    }
+
+    // Ação de Colheita (Apenas plantas prontas e sem infestações)
+    if(lote.dataset.estado === "pronto") {
+        let ganho = 0;
+        if(lote.dataset.tipo === "milho") ganho = 25;
+        if(lote.dataset.tipo === "soja") ganho = 35;
+        
+        dinheiro += ganho;
+        resetarLote(lote);
+        atualizarHUD();
+        return;
+    }
+
+    // Ação de Plantio
+    if(lote.dataset.estado !== "vazio") return;
+
+    if(ferramenta === "milho" && dinheiro >= 10) {
+        dinheiro -= 10;
+        lote.innerHTML = "🌱";
+        lote.dataset.estado = "crescendo";
+        lote.dataset.tipo = "milho";
+
+        setTimeout(() => {
+            if(lote.dataset.estado === "crescendo") {
+                lote.innerHTML = "🌽";
+                lote.dataset.estado = "pronto";
+            }
+        }, 5000);
+    } 
+    else if(ferramenta === "soja" && dinheiro >= 15) {
+        dinheiro -= 15;
+        lote.innerHTML = "🌿";
+        lote.dataset.estado = "crescendo";
+        lote.dataset.tipo = "soja";
+
+        setTimeout(() => {
+            if(lote.dataset.estado === "crescendo") {
+                lote.innerHTML = "🫘";
+                lote.dataset.estado = "pronto";
+            }
+        }, 7000);
+    }
+
+    atualizarHUD();
+}
+
+function resetarLote(lote) {
+    lote.innerHTML = "";
+    lote.dataset.estado = "vazio";
+    lote.dataset.tipo = "";
+    lote.dataset.praga = "nenhuma";
+    lote.classList.remove("com-praga", "com-erva");
+}
+
+function controlarPragas() {
+    document.querySelectorAll(".lote").forEach(lote => {
+        if(lote.dataset.praga !== "nenhuma") {
+            lote.dataset.praga = "nenhuma";
+            lote.classList.remove("com-praga", "com-erva");
+        }
+    });
+}
+
+function instalarSolar() {
+    if(dinheiro >= 50) {
+        dinheiro -= 50;
+        energia += 1;
+        eco = Math.min(100, eco + 5);
+    }
+    atualizarHUD();
+}
+
+function gerarPragas() {
+    const lotes = document.querySelectorAll(".lote");
+    const lotesOcupados = Array.from(lotes).filter(l => l.dataset.estado !== "vazio" && l.dataset.praga === "nenhuma");
+    
+    if(lotesOcupados.length === 0) return;
+
+    const loteSortear = lotesOcupados[Math.floor(Math.random() * lotesOcupados.length)];
+    const tipoPraga = Math.random() < 0.5 ? "praga" : "erva";
+
+    loteSortear.dataset.praga = tipoPraga;
+    loteSortear.classList.add(tipoPraga === "praga" ? "com-praga" : "com-erva");
+
+    setTimeout(() => {
+        if(loteSortear.dataset.praga === tipoPraga && loteSortear.dataset.estado !== "vazio") {
+            resetarLote(loteSortear);
+            eco = Math.max(0, eco - 8); 
+            atualizarHUD();
+        }
+    }, 10000);
+}
+
+setInterval(() => {
+    eco--;
+    if(energia > 0) eco += energia;
+    eco = Math.min(100, eco);
+
+    if(eco <= 0) {
+        alert("⚠ Sua fazenda colapsou devido ao impacto ecológico!");
+        window.location.reload();
+    }
+    atualizarHUD();
+}, 4000);
+
+setInterval(() => {
+    gerarPragas();
+}, 6000);
+
+atualizarHUD();
+</script>
+
+</body>
+</html>
